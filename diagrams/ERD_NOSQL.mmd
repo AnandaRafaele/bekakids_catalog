@@ -1,0 +1,41 @@
+erDiagram
+    %% Serviço Externo
+    FIREBASE_AUTH {
+        string uid PK
+        string email
+    }
+
+    %% Coleções do Firestore
+    ADMIN_PROFILES {
+        string uid PK "Ref Firebase Auth"
+        string name
+        string phone
+        string accessLevel "enum: SUPER_ADMIN, MANAGER"
+        json address "Embutido: {street, number, zipcode, city}"
+    }
+
+    CATEGORIES {
+        string id PK
+        string name
+        string description
+    }
+
+    PRODUCTS {
+        string id PK
+        string categoryId FK "Ref Categories"
+        string categoryName "Desnormalizado (Evita N+1)"
+        string description
+        float price
+        array sizes "Ex: ['P', 'M', 'G'] ou ['2', '4', '6']"
+        string sizeUnit "enum: age, months, standard"
+        string color
+        string status "enum: available, soldout"
+        string genre "enum: male, female, neuter"
+        timestamp createdAt
+        string createdBy "Ref Admin UID"
+    }
+
+    %% Relacionamentos (Lógicos, já que no NoSQL não há Constraints físicas)
+    FIREBASE_AUTH ||--o| ADMIN_PROFILES : "autentica"
+    CATEGORIES ||--o{ PRODUCTS : "agrupa"
+    ADMIN_PROFILES ||--o{ PRODUCTS : "cadastra"
