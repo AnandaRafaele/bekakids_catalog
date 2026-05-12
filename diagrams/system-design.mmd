@@ -1,0 +1,42 @@
+flowchart TD
+%% Atores
+Cliente((👤 Cliente))
+Admin((👨‍💻 Admin))
+
+    %% Sistema Externo
+    WhatsApp[/"💬 WhatsApp (Deeplink)"/]
+
+    %% Camada de Frontend (Aplicações Cliente)
+    subgraph Frontend ["Camada de Apresentação (Frontend)"]
+        PWA["📱 Catálogo PWA\n(React/Vite)\n*Wishlist no Estado Global*"]
+        Dash["💻 Dashboard Admin\n(React/Vite)"]
+    end
+
+    %% Camada de Backend (API)
+    subgraph Backend ["Camada de Serviços (Backend em Docker)"]
+        API["⚙️ Backend API\n(Node.js / Express ou Nest)\n*Middlewares: Auth, Logs, Validações*"]
+    end
+
+    %% Camada de Dados (BaaS)
+    subgraph Dados ["BaaS / Persistência"]
+        Firebase[("🗄️ Firebase\n(Auth, Firestore, Storage)")]
+    end
+
+    %% Fluxos do Cliente
+    Cliente -- "1. Navega e adiciona\nprodutos à Wishlist" --> PWA
+    PWA -- "2. HTTPS GET\n(Busca dados públicos)" --> API
+    PWA -- "3. Redireciona com\npedido formatado" --> WhatsApp
+
+    %% Fluxos do Admin
+    Admin -- "1. Autentica e\ngerencia catálogo" --> Dash
+    Dash -- "2. HTTPS POST/PATCH/DELETE\n(Requer Token JWT)" --> API
+
+    %% Fluxo de Dados Interno
+    API -- "3. Lê/Escreve dados e\nvalida credenciais" --> Firebase
+
+    %% Estilos para destacar o WhatsApp como sistema externo
+    style WhatsApp fill:#d4edda,stroke:#28a745,stroke-width:2px,color:#155724
+    style PWA fill:#e1f5fe,stroke:#0288d1
+    style Dash fill:#fff3e0,stroke:#f57c00
+    style API fill:#e8eaf6,stroke:#3f51b5
+    style Firebase fill:#fce4ec,stroke:#c2185b
